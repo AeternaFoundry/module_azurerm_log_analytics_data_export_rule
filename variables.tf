@@ -22,6 +22,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.log_analytics_data_export_rules : (
+        (length(v.name) >= 4 && length(v.name) <= 63) && (can(regex("^[A-Za-z0-9][A-Za-z0-9-]+[A-Za-z0-9]$", v.name)))
+      )
+    ])
+    error_message = "all of: must be between 4 and 63 characters; expected value does not match regular expression"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.log_analytics_data_export_rules : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -43,6 +51,14 @@ EOT
     ])
     error_message = "[from resourcegroups.ValidateName: invalid when len(value) == 0]"
   }
-  # Note: 7 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.log_analytics_data_export_rules : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
